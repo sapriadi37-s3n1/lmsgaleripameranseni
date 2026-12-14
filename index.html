@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RuangSeni SMA — LMS & Galeri Pameran Kelas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display (Serif Galeri) & Plus Jakarta Sans (Modern Sans-Serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Palet Warna Galeri Seni Digital */
+        :root {
+            --bg-ivory: #FAF8F5;
+            --surface-card: #FFFFFF;
+            --terracotta: #C85A32;
+            --terracotta-dark: #A94623;
+            --terracotta-soft: #FDF2EE;
+            --slate-navy: #1E293B;
+            --gold-accent: #D97706;
+            --border-warm: #E8E2D9;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-ivory);
+            color: var(--slate-navy);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-gallery {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Animasi Halus Modal & Kartu */
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.96) translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .animate-modal {
+            animation: fadeInScale 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes heartPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.35); }
+            100% { transform: scale(1); }
+        }
+
+        .animate-heart {
+            animation: heartPop 0.3s ease-in-out;
+        }
+
+        /* Custom Scrollbar Hangat */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F3EFEA;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D6CEC2;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #B8AEA0;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#C85A32]/20 selection:text-[#1E293B]">
+
+    <!-- ========================================================= -->
+    <!-- HEADER & NAVIGASI ATAS                                    -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#E8E2D9]">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                
+                <!-- Identitas Aplikasi -->
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-[#1E293B] text-[#FAF8F5] flex items-center justify-center shadow-sm border border-[#D97706]/40 shrink-0">
+                        <!-- Ikon SVG Palet & Bingkai Seni -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[#F59E0B]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="font-gallery text-xl sm:text-2xl font-bold text-[#1E293B] tracking-tight leading-tight">
+                            RuangSeni <span class="text-[#C85A32] italic">SMA</span>
+                        </h1>
+                        <p class="text-xs sm:text-[13px] text-slate-500 font-medium">
+                            LMS & Galeri Pameran Kelas — Mata Pelajaran Seni Budaya
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 3 Tab Navigasi Utama -->
+                <nav class="grid grid-cols-3 gap-1.5 bg-[#EFECE6] p-1.5 rounded-2xl border border-[#E2DDD5]" role="tablist">
+                    <button onclick="switchMainTab('materi')" id="nav-tab-materi" role="tab" aria-selected="true"
+                        class="main-tab-btn flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 bg-white text-[#1E293B] shadow-sm">
+                        <span>📚</span>
+                        <span>Materi Belajar</span>
+                    </button>
+
+                    <button onclick="switchMainTab('tugas')" id="nav-tab-tugas" role="tab" aria-selected="false"
+                        class="main-tab-btn flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-[#1E293B]">
+                        <span>📤</span>
+                        <span>Kumpulkan Tugas</span>
+                    </button>
+
+                    <button onclick="switchMainTab('galeri')" id="nav-tab-galeri" role="tab" aria-selected="false"
+                        class="main-tab-btn flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-[#1E293B]">
+                        <span>🖼️</span>
+                        <span class="truncate">Galeri Pameran</span>
+                        <span id="gallery-count-badge" class="ml-0.5 px-2 py-0.5 text-[11px] font-bold rounded-full bg-[#C85A32] text-white">
+                            4
+                        </span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- KONTEN UTAMA                                              -->
+    <!-- ========================================================= -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-9">
+
+        <!-- ===================================================== -->
+        <!-- TAB 1: MATERI BELAJAR                                 -->
+        <!-- ===================================================== -->
+        <section id="tab-section-materi" class="tab-panel space-y-7">
+            <!-- Hero Banner Kuratorial -->
+            <div class="relative overflow-hidden rounded-3xl bg-[#1E293B] text-[#FAF8F5] p-6 sm:p-8 shadow-md border border-slate-700">
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#D97706]/20 text-[#FBBF24] border border-[#D97706]/40 mb-3">
+                        ✨ Kurikulum Merdeka Seni Budaya
+                    </span>
+                    <h2 class="font-gallery text-2xl sm:text-3xl font-bold leading-snug mb-2.5">
+                        Eksplorasi Konsep, Teknik, dan Ekspresi Berkarya
+                    </h2>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Pelajari modul pembelajaran dari empat cabang utama seni sebelum merancang dan mengunggah karya praktik terbaikmu ke ruang pameran kelas.
+                    </p>
+                </div>
+                <!-- Ornamen Dekoratif Geometris -->
+                <div class="hidden md:block absolute -right-10 -bottom-12 w-64 h-64 rounded-full bg-[#C85A32]/20 blur-2xl pointer-events-none"></div>
+                <div class="hidden md:block absolute right-12 top-6 w-28 h-28 rounded-full border border-[#D97706]/30 pointer-events-none"></div>
+            </div>
+
+            <!-- Bar Filter Cabang Seni -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-2" id="materi-filter-bar">
+                    <button onclick="filterMateri('Semua')" data-cat="Semua"
+                        class="materi-cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#C85A32] text-white shadow-sm transition-all">
+                        Semua Cabang
+                    </button>
+                    <button onclick="filterMateri('Seni Rupa')" data-cat="Seni Rupa"
+                        class="materi-cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-[#E8E2D9] hover:border-[#C85A32] transition-all">
+                        🎨 Seni Rupa
+                    </button>
+                    <button onclick="filterMateri('Seni Musik')" data-cat="Seni Musik"
+                        class="materi-cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-[#E8E2D9] hover:border-[#C85A32] transition-all">
+                        🎵 Seni Musik
+                    </button>
+                    <button onclick="filterMateri('Seni Tari')" data-cat="Seni Tari"
+                        class="materi-cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-[#E8E2D9] hover:border-[#C85A32] transition-all">
+                        💃 Seni Tari
+                    </button>
+                    <button onclick="filterMateri('Seni Teater')" data-cat="Seni Teater"
+                        class="materi-cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-[#E8E2D9] hover:border-[#C85A32] transition-all">
+                        🎭 Seni Teater
+                    </button>
+                </div>
+
+                <p id="materi-count-label" class="text-xs font-semibold text-slate-500">
+                    Menampilkan 6 modul belajar
+                </p>
+            </div>
+
+            <!-- Grid Kartu Materi -->
+            <div id="materi-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Kartu modul dirender via JavaScript -->
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- TAB 2: KUMPULKAN TUGAS                                -->
+        <!-- ===================================================== -->
+        <section id="tab-section-tugas" class="tab-panel hidden">
+            <div class="max-w-2xl mx-auto">
+                <!-- Header Formulir -->
+                <div class="text-center mb-7">
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-[#FDF2EE] text-[#C85A32] border border-[#C85A32]/20 mb-2.5">
+                        📤 Portal Pengumpulan Praktik
+                    </span>
+                    <h2 class="font-gallery text-2xl sm:text-3xl font-bold text-[#1E293B]">
+                        Unggah Karya Praktik Seni
+                    </h2>
+                    <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                        Lengkapi identitas dan narasi konsep karyamu. Karya yang dikirim akan langsung dipajang di <strong>Galeri Pameran Kelas</strong> untuk diapresiasi bersama.
+                    </p>
+                </div>
+
+                <!-- Notifikasi Sukses Pengiriman -->
+                <div id="submit-success-banner" class="hidden mb-6 bg-emerald-50 border border-emerald-200 rounded-3xl p-5 sm:p-6 shadow-sm animate-modal">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0 text-lg">
+                            ✓
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-base font-bold text-emerald-950">Karya Berhasil Dipublikasikan!</h3>
+                            <p class="text-xs sm:text-sm text-emerald-800 mt-1 leading-relaxed">
+                                Terima kasih! Karyamu telah tersimpan dan kini tampil di ruang Galeri Pameran Kelas.
+                            </p>
+                            <div class="flex flex-wrap gap-2.5 mt-4">
+                                <button onclick="switchMainTab('galeri')"
+                                    class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-xl transition-colors shadow-xs">
+                                    🖼️ Lihat Karya di Galeri Pameran →
+                                </button>
+                                <button onclick="hideSuccessBanner()"
+                                    class="px-4 py-2 bg-white hover:bg-emerald-100/60 text-emerald-900 border border-emerald-200 text-xs font-semibold rounded-xl transition-colors">
+                                    Unggah Karya Lain
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu Form Pengumpulan -->
+                <form id="assignment-form" onsubmit="handleAssignmentSubmit(event)"
+                    class="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8E2D9] shadow-sm space-y-5">
+                    
+                    <!-- Baris 1: Nama & Kelas -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="sm:col-span-2">
+                            <label for="input-student-name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                Nama Lengkap Siswa <span class="text-[#C85A32]">*</span>
+                            </label>
+                            <input type="text" id="input-student-name" required placeholder="Contoh: Nabila Putri Ramadhani"
+                                class="w-full px-4 py-3 rounded-2xl bg-[#FAF8F5] border border-[#E2DDD5] text-sm text-[#1E293B] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#C85A32] focus:ring-2 focus:ring-[#C85A32]/20 transition-all">
+                        </div>
+
+                        <div>
+                            <label for="input-student-class" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                Kelas <span class="text-[#C85A32]">*</span>
+                            </label>
+                            <select id="input-student-class" required
+                                class="w-full px-4 py-3 rounded-2xl bg-[#FAF8F5] border border-[#E2DDD5] text-sm text-[#1E293B] focus:outline-none focus:bg-white focus:border-[#C85A32] focus:ring-2 focus:ring-[#C85A32]/20 transition-all">
+                                <option value="X-A">X-A</option>
+                                <option value="X-B">X-B</option>
+                                <option value="XI-A" selected>XI-A</option>
+                                <option value="XI-B">XI-B</option>
+                                <option value="XII-A">XII-A</option>
+                                <option value="XII-B">XII-B</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Baris 2: Cabang Seni & Judul Karya -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label for="input-art-category" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                Cabang Seni <span class="text-[#C85A32]">*</span>
+                            </label>
+                            <select id="input-art-category" required
+                                class="w-full px-4 py-3 rounded-2xl bg-[#FAF8F5] border border-[#E2DDD5] text-sm text-[#1E293B] focus:outline-none focus:bg-white focus:border-[#C85A32] focus:ring-2 focus:ring-[#C85A32]/20 transition-all">
+                                <option value="Seni Rupa">🎨 Seni Rupa</option>
+                                <option value="Seni Musik">🎵 Seni Musik</option>
+                                <option value="Seni Tari">💃 Seni Tari</option>
+                                <option value="Seni Teater">🎭 Seni Teater</option>
+                            </select>
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="input-art-title" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                                Judul Karya <span class="text-[#C85A32]">*</span>
+                            </label>
+                            <input type="text" id="input-art-title" required placeholder="Contoh: Harmoni Senja di Pelabuhan Paotere"
+                                class="w-full px-4 py-3 rounded-2xl bg-[#FAF8F5] border border-[#E2DDD5] text-sm text-[#1E293B] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#C85A32] focus:ring-2 focus:ring-[#C85A32]/20 transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Baris 3: Makna / Filosofi Karya -->
+                    <div>
+                        <label for="input-art-philosophy" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                            Makna / Filosofi Karya <span class="text-[#C85A32]">*</span>
+                        </label>
+                        <textarea id="input-art-philosophy" rows="4" required
+                            placeholder="Ceritakan ide dasar, teknik yang digunakan, serta pesan moral atau emosi yang ingin disampaikan melalui karyamu..."
+                            class="w-full px-4 py-3 rounded-2xl bg-[#FAF8F5] border border-[#E2DDD5] text-sm text-[#1E293B] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#C85A32] focus:ring-2 focus:ring-[#C85A32]/20 transition-all leading-relaxed"></textarea>
+                    </div>
+
+                    <!-- Baris 4: URL Gambar atau Link Video Karya -->
+                    <div>
+                        <label for="input-art-url" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                            URL Gambar atau Link Video Karya <span class="text-slate-400 font-normal normal-case">(Opsional)</span>
+                        </label>
+                        <input type="text" id="input-art-url" placeholder="https://... (tautan foto karya, Google Drive, atau YouTube)"
+                            class="w-full px-4 py-3 rounded-2xl bg-[#FAF8F5] border border-[#E2DDD5] text-sm text-[#1E293B] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#C85A32] focus:ring-2 focus:ring-[#C85A32]/20 transition-all">
+                        <p class="text-xs text-slate-500 mt-1.5 flex items-center gap-1.5">
+                            <span>💡</span>
+                            <span>Jika dikosongkan, sistem akan otomatis menampilkan ilustrasi kartu kuratorial sesuai cabang seni pilihanmu.</span>
+                        </p>
+                    </div>
+
+                    <!-- Tombol Submit -->
+                    <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#F0ECE4]">
+                        <button type="button" onclick="resetDemoData()"
+                            class="text-xs font-medium text-slate-400 hover:text-slate-700 underline underline-offset-4 transition-colors">
+                            Reset Data Awal Galeri
+                        </button>
+
+                        <button type="submit"
+                            class="w-full sm:w-auto px-7 py-3.5 bg-[#C85A32] hover:bg-[#A94623] active:scale-[0.99] text-white font-bold text-sm rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2">
+                            <span>✨</span>
+                            <span>Publikasikan ke Galeri Pameran</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- TAB 3: GALERI PAMERAN KELAS                           -->
+        <!-- ===================================================== -->
+        <section id="tab-section-galeri" class="tab-panel hidden space-y-7">
+            <!-- Header Galeri Pameran -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8E2D9] shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-5">
+                <div class="max-w-xl">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-[#D97706] border border-amber-200/70 mb-2.5">
+                        🏛️ Pameran Virtual Siswa SMA
+                    </span>
+                    <h2 class="font-gallery text-2xl sm:text-3xl font-bold text-[#1E293B]">
+                        Galeri Apresiasi Karya Kelas
+                    </h2>
+                    <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                        Nikmati beragam ekspresi seni teman-temanmu. Berikan tanda suka (❤️) dan tuliskan komentar apresiasi yang membangun!
+                    </p>
+                </div>
+
+                <button onclick="switchMainTab('tugas')"
+                    class="shrink-0 px-5 py-3 bg-[#1E293B] hover:bg-slate-800 text-[#FAF8F5] text-xs sm:text-sm font-semibold rounded-2xl transition-all shadow-xs flex items-center justify-center gap-2">
+                    <span>+</span>
+                    <span>Pamerkan Karyamu</span>
+                </button>
+            </div>
+
+            <!-- Kontrol Filter Cabang Seni & Urutan -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <!-- Filter Cabang -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="filterGallery('Semua')" data-gcat="Semua"
+                        class="galeri-cat-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-[#1E293B] text-white shadow-2xs transition-all">
+                        Semua Karya
+                    </button>
+                    <button onclick="filterGallery('Seni Rupa')" data-gcat="Seni Rupa"
+                        class="galeri-cat-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-white text-slate-700 border border-[#E8E2D9] hover:border-[#1E293B] transition-all">
+                        🎨 Seni Rupa
+                    </button>
+                    <button onclick="filterGallery('Seni Musik')" data-gcat="Seni Musik"
+                        class="galeri-cat-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-white text-slate-700 border border-[#E8E2D9] hover:border-[#1E293B] transition-all">
+                        🎵 Seni Musik
+                    </button>
+                    <button onclick="filterGallery('Seni Tari')" data-gcat="Seni Tari"
+                        class="galeri-cat-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-white text-slate-700 border border-[#E8E2D9] hover:border-[#1E293B] transition-all">
+                        💃 Seni Tari
+                    </button>
+                    <button onclick="filterGallery('Seni Teater')" data-gcat="Seni Teater"
+                        class="galeri-cat-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-white text-slate-700 border border-[#E8E2D9] hover:border-[#1E293B] transition-all">
+                        🎭 Seni Teater
+                    </button>
+                </div>
+
+                <!-- Dropdown Urutan -->
+                <div class="flex items-center gap-2 self-start md:self-auto">
+                    <label for="gallery-sort" class="text-xs font-semibold text-slate-500">Urutkan:</label>
+                    <select id="gallery-sort" onchange="changeGallerySort(this.value)"
+                        class="px-3.5 py-2 rounded-xl bg-white border border-[#E8E2D9] text-xs font-semibold text-[#1E293B] focus:outline-none focus:border-[#C85A32]">
+                        <option value="newest">Terbaru Diunggah</option>
+                        <option value="popular">Terpopuler (❤️ Terbanyak)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Grid Kartu Pameran Karya -->
+            <div id="galeri-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-7">
+                <!-- Kartu karya siswa dirender via JavaScript -->
+            </div>
+
+            <!-- Empty State jika kategori galeri kosong -->
+            <div id="galeri-empty" class="hidden text-center py-14 px-4 bg-white rounded-3xl border border-[#E8E2D9]">
+                <div class="text-4xl mb-3">🖼️</div>
+                <h3 class="font-gallery text-lg font-bold text-[#1E293B]">Belum ada karya di kategori ini</h3>
+                <p class="text-sm text-slate-500 mt-1 mb-4">Jadilah siswa pertama yang memamerkan karya untuk cabang seni ini!</p>
+                <button onclick="switchMainTab('tugas')" class="px-5 py-2.5 bg-[#C85A32] text-white text-xs font-semibold rounded-xl">
+                    Unggah Karya Sekarang
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODAL BACAAN MODUL MATERI BELAJAR                         -->
+    <!-- ========================================================= -->
+    <div id="materi-modal" class="hidden fixed inset-0 z-50 bg-[#1E293B]/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+        onclick="closeMateriModalOnBackdrop(event)">
+        <div class="bg-[#FAF8F5] w-full max-w-2xl rounded-3xl border border-[#E8E2D9] shadow-2xl overflow-hidden animate-modal my-auto max-h-[90vh] flex flex-col">
+            
+            <!-- Header Modal -->
+            <div class="bg-white px-6 py-5 border-b border-[#E8E2D9] flex items-start justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                        <span id="modal-category-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-[#FDF2EE] text-[#C85A32]">
+                            Seni Rupa
+                        </span>
+                        <span id="modal-grade-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                            Kelas X
+                        </span>
+                        <span id="modal-duration" class="text-xs text-slate-400 font-medium">
+                            ⏱️ 6 menit baca
+                        </span>
+                    </div>
+                    <h3 id="modal-title" class="font-gallery text-xl sm:text-2xl font-bold text-[#1E293B] leading-snug">
+                        Judul Materi
+                    </h3>
+                </div>
+
+                <button onclick="closeMateriModal()" aria-label="Tutup jendela bacaan"
+                    class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 transition-colors">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Isi Bacaan Modal (Scrollable) -->
+            <div class="p-6 overflow-y-auto space-y-5 text-sm text-slate-700 leading-relaxed">
+                <!-- Tujuan Pembelajaran -->
+                <div class="bg-white p-4 rounded-2xl border border-[#E8E2D9]">
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#D97706] mb-1">🎯 Tujuan Pembelajaran</p>
+                    <p id="modal-objective" class="text-slate-700 text-xs sm:text-sm font-medium">
+                        Siswa mampu memahami unsur-unsur visual dan menerapkannya dalam komposisi karya.
+                    </p>
+                </div>
+
+                <!-- Paragraf Materi Mendalam -->
+                <div id="modal-paragraphs" class="space-y-3.5 text-slate-700">
+                    <!-- Paragraf diisi JavaScript -->
+                </div>
+
+                <!-- Kotak Sorotan: Poin-Poin Teknik Berkarya -->
+                <div class="bg-[#FDF2EE] border border-[#C85A32]/25 rounded-2xl p-5">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-[#C85A32] mb-3 flex items-center gap-1.5">
+                        <span>🛠️</span> Poin-Poin Teknik Berkarya
+                    </h4>
+                    <ul id="modal-techniques" class="space-y-2.5">
+                        <!-- Poin teknik diisi JavaScript -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="bg-white px-6 py-4 border-t border-[#E8E2D9] flex flex-wrap items-center justify-between gap-3">
+                <button onclick="closeMateriModal()"
+                    class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors">
+                    Tutup Modul
+                </button>
+                <button id="modal-quick-submit-btn" onclick="goToSubmitFromModal()"
+                    class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#C85A32] hover:bg-[#A94623] text-white shadow-xs transition-all flex items-center gap-2">
+                    <span>📤</span>
+                    <span>Kumpulkan Tugas Terkait</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifikasi Umum -->
+    <div id="global-toast" class="fixed bottom-5 right-5 z-50 opacity-0 translate-y-3 pointer-events-none transition-all duration-300">
+        <div id="global-toast-text" class="bg-[#1E293B] text-[#FAF8F5] text-xs font-semibold px-4 py-3 rounded-2xl shadow-lg border border-slate-700">
+            Notifikasi
+        </div>
+    </div>
+
+    <!-- Footer Aplikasi -->
+    <footer class="border-t border-[#E8E2D9] bg-white/70 py-6 px-4 mt-12">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p><strong class="text-[#1E293B]">RuangSeni SMA</strong> — Learning Management System & Galeri Apresiasi Seni Budaya</p>
+            <p>Karya tersimpan otomatis di peramban (Local Storage).</p>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- LOGIKA JAVASCRIPT                                         -->
+    <!-- ========================================================= -->
+    <script>
+        // ---------------------------------------------------------
+        // 1. DATA AWAL MODUL MATERI BELAJAR (6 MODUL LENGKAP)
+        // ---------------------------------------------------------
+        const modulesData = [
+            {
+                id: "mod-1",
+                category: "Seni Rupa",
+                grade: "Kelas X",
+                readTime: "6 menit baca",
+                title: "Unsur, Prinsip, dan Komposisi Seni Rupa Dua Dimensi",
+                summary: "Mengenal titik, garis, bidang, warna, tekstur, serta bagaimana menyusun prinsip keseimbangan dan kesatuan pada bidang gambar.",
+                objective: "Peserta didik mampu menganalisis unsur-unsur visual serta menerapkan prinsip keseimbangan dan fokus perhatian (center of interest) dalam karya ilustrasi atau lukisan.",
+                paragraphs: [
+                    "Karya seni rupa dua dimensi hanya memiliki ukuran panjang dan lebar sehingga hanya dapat dinikmati dari satu arah pandang. Kekuatan utama karya dua dimensi terletak pada bagaimana perupa mengolah unsur-unsur visual dasar—mulai dari titik, garis, bidang, bentuk, ruang, warna, hingga gelap terang—menjadi satu kesatuan yang komunikatif.",
+                    "Agar karya tidak terasa hambar atau berantakan, perupa menerapkan prinsip-prinsip desain seperti kesatuan (unity), keseimbangan (balance), irama (rhythm), proporsi, dan penekanan (emphasis). Pemilihan harmoni warna hangat seperti terracotta dan jingga mampu membangkitkan suasana penuh semangat, sedangkan warna dingin memberi kesan tenang."
+                ],
+                techniques: [
+                    "Mulailah dengan membuat sketsa kasar (thumbnail sketch) untuk menentukan tata letak objek utama menggunakan aturan sepertiga (Rule of Thirds).",
+                    "Gunakan variasi ketebalan garis (line weight) untuk menciptakan ilusi kedalaman ruang antara objek depan dan latar belakang.",
+                    "Terapkan teknik arsir (hatching), dusel, atau gradasi warna basah/kering secara bertahap dari warna terang ke gelap."
+                ]
+            },
+            {
+                id: "mod-2",
+                category: "Seni Musik",
+                grade: "Kelas XI",
+                readTime: "7 menit baca",
+                title: "Eksplorasi Musik Tradisional Nusantara & Aransemen Kreatif",
+                summary: "Memahami tangga nada pentatonis, fungsi alat musik ritmis-melodis daerah, dan cara mengaransemen lagu daerah secara modern.",
+                objective: "Peserta didik mampu mengidentifikasi karakteristik musik tradisional Nusantara serta merancang aransemen sederhana yang memadukan unsur tradisi dan modern.",
+                paragraphs: [
+                    "Musik tradisional Nusantara lahir dan berkembang secara turun-temurun di berbagai daerah sebagai bagian dari upacara adat, sarana komunikasi, hiburan masyarakat, hingga pengiring tarian. Sebagian besar musik tradisi menggunakan tangga nada pentatonis seperti slendro dan pelog pada gamelan Jawa maupun Bali.",
+                    "Dalam praktik kreasi musik di tingkat SMA, siswa diajak untuk tidak sekadar memainkan ulang lagu daerah, tetapi juga mengeksplorasi warna bunyi (timbre) baru. Menggabungkan alat musik petik atau pukul tradisional seperti sasando, kecapi, atau tifa dengan instrumen akustik modern menghasilkan harmoni lintas generasi yang segar."
+                ],
+                techniques: [
+                    "Tentukan tempo dasar dan pola ketukan (birama) terlebih dahulu menggunakan instrumen perkusi sebagai fondasi ritme.",
+                    "Jaga keaslian melodi pokok lagu daerah pada bagian pembuka sebelum masuk ke variasi harmoni atau improvisasi.",
+                    "Perhatikan dinamika (keras-lembutnya suara) agar setiap instrumen saling mengisi dan tidak saling menutupi vokal utama."
+                ]
+            },
+            {
+                id: "mod-3",
+                category: "Seni Tari",
+                grade: "Kelas X",
+                readTime: "5 menit baca",
+                title: "Konsep Ruang, Waktu, dan Tenaga dalam Gerak Tari Kreasi",
+                summary: "Membedah elemen dasar tari yang menghidupkan ekspresi gerak tubuh serta penyusunan pola lantai dalam pertunjukan kelompok.",
+                objective: "Peserta didik mampu mempraktikkan variasi ruang, waktu, dan tenaga untuk menciptakan ragam gerak tari kreasi yang ekspresif dan serempak.",
+                paragraphs: [
+                    "Tari bukan sekadar rangkaian gerakan fisik, melainkan ungkapan jiwa manusia yang diwujudkan melalui gerak ritmis yang indah. Setiap gerak tari selalu terikat oleh tiga elemen utama: Ruang (volume gerak tubuh dan area pentas), Waktu (tempo cepat-lambat serta durasi gerak), dan Tenaga (intensitas kuat-lemahnya tekanan gerak).",
+                    "Dalam penyajian tari kreasi berkelompok, pengaturan pola lantai—seperti garis lurus vertikal, diagonal, huruf V, maupun lengkung lingkaran—sangat menentukan dinamika visual penonton. Perpindahan pola lantai yang mulus akan memperkuat pesan cerita yang dibawakan penari."
+                ],
+                techniques: [
+                    "Lakukan olah tubuh dan pemanasan persendian minimal 10 menit untuk mencegah cedera dan melenturkan rentang gerak.",
+                    "Bedakan karakter gerak: gunakan tenaga kuat dengan tempo patah-patah (staccato) untuk suasana gagah, dan tenaga lembut mengalir untuk suasana anggun.",
+                    "Gunakan hitungan ketukan 1 sampai 8 secara konsisten sebagai patokan transisi pola lantai bersama rekan satu tim."
+                ]
+            },
+            {
+                id: "mod-4",
+                category: "Seni Teater",
+                grade: "Kelas XI",
+                readTime: "6 menit baca",
+                title: "Teknik Dasar Pemeranan: Olah Tubuh, Olah Suara, dan Olah Rasa",
+                summary: "Latihan fondasi aktor sebelum mementaskan naskah drama atau monolog agar karakter tokoh terasa hidup dan meyakinkan.",
+                objective: "Peserta didik mampu melatih kejelasan artikulasi vokal, gestur tubuh, serta penghayatan emosi tokoh dalam pementasan teater modern maupun tradisional.",
+                paragraphs: [
+                    "Seni teater merupakan seni kolektif yang memadukan sastra naskah, seni peran, tata artistik panggung, tata cahaya, dan ilustrasi musik. Seorang pemeran (aktor) menjadi jembatan utama yang menghidupkan gagasan penulis naskah di hadapan penonton.",
+                    "Untuk membangun karakter yang kuat, aktor wajib menguasai tiga pilar latihan: Olah Tubuh agar gestur sesuai dengan usia dan latar belakang tokoh; Olah Suara agar dialog terdengar jelas hingga kursi penonton paling belakang; serta Olah Rasa untuk membangun konsentrasi dan kejujuran emosi di atas panggung."
+                ],
+                techniques: [
+                    "Latih pernapasan diafragma dan senam vokal (A-I-U-E-O) agar proyeksi suara lantang tanpa membuat tenggorokan cepat lelah.",
+                    "Terapkan aturan blocking panggung: hindari membelakangi penonton terlalu lama (kecuali tuntutan adegan) dan jaga jarak proporsional antaraktor.",
+                    "Gunakan teknik observasi lingkungan sekitar untuk meniru cara berjalan, tatapan mata, dan intonasi bicara karakter yang diperankan."
+                ]
+            },
+            {
+                id: "mod-5",
+                category: "Seni Rupa",
+                grade: "Kelas XII",
+                readTime: "8 menit baca",
+                title: "Seni Rupa Tiga Dimensi & Pemanfaatan Material Daur Ulang",
+                summary: "Merancang karya seni yang memiliki volume ruang nyata dengan pendekatan estetika berkelanjutan (eco-art).",
+                objective: "Peserta didik mampu merancang dan mewujudkan karya seni rupa tiga dimensi (patung/instalasi mini) dengan memperhatikan nilai guna dan estetika.",
+                paragraphs: [
+                    "Berbeda dengan karya dua dimensi, karya seni rupa tiga dimensi memiliki panjang, lebar, dan tinggi sehingga menempati ruang nyata dan dapat dinikmati dari berbagai sudut pandang. Contohnya meliputi seni patung, kriya keramik, diorama arsitektur, hingga seni instalasi.",
+                    "Di era kesadaran lingkungan saat ini, seniman muda banyak memanfaatkan limbah kertas, kardus, kawat, maupun plastik kemasan menjadi karya instalasi berdaya seni tinggi. Tantangan utamanya adalah mengolah tekstur material bekas agar menyatu secara kokoh dan harmonis."
+                ],
+                techniques: [
+                    "Buat kerangka dalam (armature) menggunakan kawat atau karton tebal agar struktur karya berdiri stabil dan seimbang.",
+                    "Gunakan teknik konstruksi sambungan yang kuat (lem tembak, ikatan tali rami, atau bubur kertas) sebelum masuk ke tahap pewarnaan akhir.",
+                    "Tinjau karya dari 4 sisi (depan, samping kiri, samping kanan, belakang) untuk memastikan tidak ada sudut yang tampak kosong."
+                ]
+            },
+            {
+                id: "mod-6",
+                category: "Seni Musik",
+                grade: "Kelas XII",
+                readTime: "6 menit baca",
+                title: "Apresiasi & Kritik Musik Kontemporer",
+                summary: "Mengenal kebebasan eksplorasi bunyi dalam musik kontemporer serta langkah menulis ulasan kritik musik yang objektif.",
+                objective: "Peserta didik mampu mengapresiasi karya musik kontemporer dan menyusun ulasan kritik berdasarkan aspek musikalitas serta pesan karya.",
+                paragraphs: [
+                    "Musik kontemporer adalah karya musik yang tidak terikat oleh aturan komposisi konvensional pada masanya. Komponis musik kontemporer sering mengeksplorasi sumber bunyi tidak lazim—seperti perkusi barang bekas, efek suara alam, atau pengolahan digital—untuk menyampaikan gagasan artistik.",
+                    "Dalam menulis kritik musik yang baik, seorang apresiator tidak hanya berkata 'bagus' atau 'kurang bagus', melainkan menguraikannya melalui empat tahap: Deskripsi (fakta penyajian), Analisis Formal (unsur melodi, ritme, harmoni), Interpretasi (makna karya), dan Evaluasi."
+                ],
+                techniques: [
+                    "Dengarkan karya secara saksama minimal dua kali: pertama untuk menangkap kesan emosional, kedua untuk mencatat struktur dan instrumennya.",
+                    "Perhatikan keselarasan antara konsep tema karya dengan pemilihan warna bunyi yang digunakan musisi.",
+                    "Sampaikan penilaian secara santun dengan menyertakan alasan musikal yang jelas serta saran pengembangan."
+                ]
+            }
+        ];
+
+        // ---------------------------------------------------------
+        // 2. DATA AWAL GALERI PAMERAN KELAS (4 CONTOH KARYA SISWA)
+        // ---------------------------------------------------------
+        const defaultGalleryData = [
+            {
+                id: "art-101",
+                studentName: "Alya Kirana Putri",
+                studentClass: "XI-A",
+                category: "Seni Rupa",
+                title: "Senandung Pasar Terapung Pagi Hari",
+                philosophy: "Lukisan cat air di atas kertas tekstur ini menggambarkan kehangatan interaksi warga di sungai saat matahari terbit. Saya memadukan warna terracotta perahu kayu dengan pantulan emas cahaya pagi sebagai simbol ketekunan dan keramahan budaya Nusantara.",
+                mediaUrl: "",
+                likes: 24,
+                likedByMe: false,
+                createdAt: 1732900001000,
+                comments: [
+                    { author: "Dimas Pratama (XI-A)", text: "Perpaduan warna langit dan pantulan airnya halus banget, Al!" },
+                    { author: "Bu Ratna (Guru Seni)", text: "Komposisi perspektif perahunya sudah sangat baik dan hidup." }
+                ]
+            },
+            {
+                id: "art-102",
+                studentName: "Rafiandra Maheswara",
+                studentClass: "XI-B",
+                category: "Seni Musik",
+                title: "Akustik Angin Mamiri (Aransemen Fingerstyle)",
+                philosophy: "Saya mengaransemen ulang lagu daerah Sulawesi Selatan 'Angin Mamiri' menggunakan gitar akustik teknik fingerstyle yang dipadukan dengan ketukan perkusi cajon ringan, agar generasi muda tetap akrab dengan melodi tradisi.",
+                mediaUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                likes: 31,
+                likedByMe: false,
+                createdAt: 1732900002000,
+                comments: [
+                    { author: "Salsabila (XI-B)", text: "Petikan melodi di bagian reff-nya bikin merinding, keren banget!" }
+                ]
+            },
+            {
+                id: "art-103",
+                studentName: "Kelompok Tari Paduppa (Nadia, Tari, & Citra)",
+                studentClass: "X-A",
+                category: "Seni Tari",
+                title: "Tari Kreasi 'Jejak Langkah Penenun'",
+                philosophy: "Tarian berdurasi 4 menit ini terinspirasi dari gerakan tangan para perajin kain tenun tradisional yang telaten menyatukan benang demi benang menjadi kain indah—melambangkan persatuan di tengah keberagaman.",
+                mediaUrl: "",
+                likes: 19,
+                likedByMe: false,
+                createdAt: 1732900003000,
+                comments: [
+                    { author: "Fajar Nugroho (X-B)", text: "Transisi pola lantai huruf V ke lingkarannya kompak sekali!" }
+                ]
+            },
+            {
+                id: "art-104",
+                studentName: "Bagas Adi Wijaya",
+                studentClass: "XII-A",
+                category: "Seni Teater",
+                title: "Monolog 'Surat dari Sudut Perpustakaan'",
+                philosophy: "Naskah dan pementasan monolog berdurasi 5 menit tentang seorang penjaga buku tua yang merawat ingatan sejarah kota di tengah gempuran era serba instan. Fokus latihan saya adalah perubahan intonasi vokal dan gestur.",
+                mediaUrl: "",
+                likes: 27,
+                likedByMe: false,
+                createdAt: 1732900004000,
+                comments: [
+                    { author: "Kayla Az Zahra (XII-B)", text: "Penghayatan ekspresi dan jeda dialognya dapet banget, Gas!" }
+                ]
+            }
+        ];
+
+        // ---------------------------------------------------------
+        // 3. STATE APLIKASI & PENYIMPANAN LOCALSTORAGE
+        // ---------------------------------------------------------
+        const STORAGE_KEY = "ruangseni_sma_gallery_v1";
+        let galleryWorks = [];
+        let activeMateriFilter = "Semua";
+        let activeGalleryFilter = "Semua";
+        let activeGallerySort = "newest";
+        let selectedModalCategory = "Seni Rupa";
+
+        function loadGalleryData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        galleryWorks = parsed;
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn("Gagal membaca localStorage, menggunakan data awal:", err);
+            }
+            galleryWorks = JSON.parse(JSON.stringify(defaultGalleryData));
+            saveGalleryData();
+        }
+
+        function saveGalleryData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(galleryWorks));
+            } catch (err) {
+                console.warn("Gagal menyimpan ke localStorage:", err);
+            }
+            updateGalleryBadge();
+        }
+
+        function updateGalleryBadge() {
+            const badge = document.getElementById("gallery-count-badge");
+            if (badge) {
+                badge.textContent = galleryWorks.length;
+            }
+        }
+
+        // ---------------------------------------------------------
+        // 4. NAVIGASI TAB UTAMA
+        // ---------------------------------------------------------
+        function switchMainTab(tabName) {
+            // Sembunyikan semua panel
+            document.querySelectorAll(".tab-panel").forEach(panel => {
+                panel.classList.add("hidden");
+            });
+
+            // Reset gaya semua tombol navigasi
+            document.querySelectorAll(".main-tab-btn").forEach(btn => {
+                btn.classList.remove("bg-white", "text-[#1E293B]", "shadow-sm");
+                btn.classList.add("text-slate-600", "hover:text-[#1E293B]");
+                btn.setAttribute("aria-selected", "false");
+            });
+
+            // Tampilkan panel tujuan
+            const targetPanel = document.getElementById(`tab-section-${tabName}`);
+            if (targetPanel) targetPanel.classList.remove("hidden");
+
+            // Aktifkan tombol tab tujuan
+            const targetBtn = document.getElementById(`nav-tab-${tabName}`);
+            if (targetBtn) {
+                targetBtn.classList.remove("text-slate-600", "hover:text-[#1E293B]");
+                targetBtn.classList.add("bg-white", "text-[#1E293B]", "shadow-sm");
+                targetBtn.setAttribute("aria-selected", "true");
+            }
+
+            // Scroll halus ke atas
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // ---------------------------------------------------------
+        // 5. LOGIKA TAB 1: MATERI BELAJAR & MODAL BACAAN
+        // ---------------------------------------------------------
+        function getCategoryVisualMeta(category) {
+            switch (category) {
+                case "Seni Rupa":
+                    return {
+                        icon: "🎨",
+                        badgeClass: "bg-[#FDF2EE] text-[#C85A32] border-[#C85A32]/25",
+                        accentBorder: "hover:border-[#C85A32]/50"
+                    };
+                case "Seni Musik":
+                    return {
+                        icon: "🎵",
+                        badgeClass: "bg-amber-50 text-[#B45309] border-amber-200",
+                        accentBorder: "hover:border-amber-400"
+                    };
+                case "Seni Tari":
+                    return {
+                        icon: "💃",
+                        badgeClass: "bg-teal-50 text-teal-800 border-teal-200",
+                        accentBorder: "hover:border-teal-400"
+                    };
+                case "Seni Teater":
+                    return {
+                        icon: "🎭",
+                        badgeClass: "bg-slate-100 text-[#1E293B] border-slate-300",
+                        accentBorder: "hover:border-slate-400"
+                    };
+                default:
+                    return {
+                        icon: "✨",
+                        badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
+                        accentBorder: "hover:border-slate-300"
+                    };
+            }
+        }
+
+        function filterMateri(category) {
+            activeMateriFilter = category;
+
+            // Perbarui tombol filter aktif
+            document.querySelectorAll(".materi-cat-btn").forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.className = "materi-cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#C85A32] text-white shadow-sm transition-all";
+                } else {
+                    btn.className = "materi-cat-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-[#E8E2D9] hover:border-[#C85A32] transition-all";
+                }
+            });
+
+            renderMateriGrid();
+        }
+
+        function renderMateriGrid() {
+            const grid = document.getElementById("materi-grid");
+            const countLabel = document.getElementById("materi-count-label");
+
+            const filtered = activeMateriFilter === "Semua"
+                ? modulesData
+                : modulesData.filter(m => m.category === activeMateriFilter);
+
+            countLabel.textContent = `Menampilkan ${filtered.length} modul belajar`;
+
+            grid.innerHTML = filtered.map(mod => {
+                const meta = getCategoryVisualMeta(mod.category);
+                return `
+                    <article onclick="openMateriModal('${mod.id}')"
+                        class="group cursor-pointer bg-white rounded-3xl p-6 border border-[#E8E2D9] ${meta.accentBorder} shadow-2xs hover:shadow-md transition-all duration-200 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${meta.badgeClass}">
+                                    <span>${meta.icon}</span>
+                                    <span>${mod.category}</span>
+                                </span>
+                                <span class="text-xs font-semibold text-slate-500 bg-[#FAF8F5] px-2.5 py-1 rounded-lg border border-[#E8E2D9]">
+                                    ${mod.grade}
+                                </span>
+                            </div>
+
+                            <h3 class="font-gallery text-lg sm:text-xl font-bold text-[#1E293B] group-hover:text-[#C85A32] transition-colors leading-snug mb-2.5">
+                                ${mod.title}
+                            </h3>
+
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3 mb-5">
+                                ${mod.summary}
+                            </p>
+                        </div>
+
+                        <div class="pt-4 border-t border-[#F3EFEA] flex items-center justify-between">
+                            <span class="text-xs text-slate-400 font-medium">⏱️ ${mod.readTime}</span>
+                            <span class="inline-flex items-center gap-1 text-xs font-bold text-[#C85A32] group-hover:translate-x-0.5 transition-transform">
+                                Baca Modul →
+                            </span>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function openMateriModal(moduleId) {
+            const mod = modulesData.find(m => m.id === moduleId);
+            if (!mod) return;
+
+            selectedModalCategory = mod.category;
+            const meta = getCategoryVisualMeta(mod.category);
+
+            const catBadge = document.getElementById("modal-category-badge");
+            catBadge.textContent = `${meta.icon} ${mod.category}`;
+            catBadge.className = `px-3 py-1 rounded-full text-xs font-bold border ${meta.badgeClass}`;
+
+            document.getElementById("modal-grade-badge").textContent = mod.grade;
+            document.getElementById("modal-duration").textContent = `⏱️ ${mod.readTime}`;
+            document.getElementById("modal-title").textContent = mod.title;
+            document.getElementById("modal-objective").textContent = mod.objective;
+
+            document.getElementById("modal-paragraphs").innerHTML = mod.paragraphs
+                .map(p => `<p>${p}</p>`)
+                .join("");
+
+            document.getElementById("modal-techniques").innerHTML = mod.techniques
+                .map(t => `
+                    <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-800">
+                        <span class="mt-0.5 w-5 h-5 rounded-full bg-[#C85A32] text-white flex items-center justify-center text-[11px] font-bold shrink-0">✓</span>
+                        <span>${t}</span>
+                    </li>
+                `).join("");
+
+            const modal = document.getElementById("materi-modal");
+            modal.classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeMateriModal() {
+            const modal = document.getElementById("materi-modal");
+            modal.classList.add("hidden");
+            document.body.style.overflow = "";
+        }
+
+        function closeMateriModalOnBackdrop(event) {
+            if (event.target.id === "materi-modal") {
+                closeMateriModal();
+            }
+        }
+
+        function goToSubmitFromModal() {
+            closeMateriModal();
+            // Otomatis pilih kategori cabang seni sesuai modul yang dibaca
+            const catSelect = document.getElementById("input-art-category");
+            if (catSelect && selectedModalCategory) {
+                catSelect.value = selectedModalCategory;
+            }
+            switchMainTab("tugas");
+        }
+
+        // Tutup modal dengan tombol Escape
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                closeMateriModal();
+            }
+        });
+
+        // ---------------------------------------------------------
+        // 6. LOGIKA TAB 2: FORMULIR PENGUMPULAN TUGAS
+        // ---------------------------------------------------------
+        function handleAssignmentSubmit(event) {
+            event.preventDefault();
+
+            const studentName = document.getElementById("input-student-name").value.trim();
+            const studentClass = document.getElementById("input-student-class").value;
+            const category = document.getElementById("input-art-category").value;
+            const title = document.getElementById("input-art-title").value.trim();
+            const philosophy = document.getElementById("input-art-philosophy").value.trim();
+            const mediaUrl = document.getElementById("input-art-url").value.trim();
+
+            if (!studentName || !title || !philosophy) {
+                showToast("⚠️ Mohon lengkapi nama, judul karya, dan filosofi karya.");
+                return;
+            }
+
+            const newWork = {
+                id: "art-" + Date.now(),
+                studentName,
+                studentClass,
+                category,
+                title,
+                philosophy,
+                mediaUrl,
+                likes: 1,
+                likedByMe: true,
+                createdAt: Date.now(),
+                comments: []
+            };
+
+            galleryWorks.unshift(newWork);
+            saveGalleryData();
+
+            // Reset form kecuali kelas agar mudah jika ingin kirim lagi
+            document.getElementById("input-student-name").value = "";
+            document.getElementById("input-art-title").value = "";
+            document.getElementById("input-art-philosophy").value = "";
+            document.getElementById("input-art-url").value = "";
+
+            // Tampilkan banner sukses
+            const successBanner = document.getElementById("submit-success-banner");
+            successBanner.classList.remove("hidden");
+            successBanner.scrollIntoView({ behavior: "smooth", block: "center" });
+
+            // Perbarui tampilan galeri di latar belakang
+            renderGalleryGrid();
+            showToast("🎉 Karya berhasil dipublikasikan ke Galeri Pameran!");
+        }
+
+        function hideSuccessBanner() {
+            document.getElementById("submit-success-banner").classList.add("hidden");
+        }
+
+        function resetDemoData() {
+            galleryWorks = JSON.parse(JSON.stringify(defaultGalleryData));
+            saveGalleryData();
+            renderGalleryGrid();
+            showToast("🔄 Data galeri dikembalikan ke contoh awal.");
+        }
+
+        // ---------------------------------------------------------
+        // 7. LOGIKA TAB 3: GALERI PAMERAN KELAS, SUKA & KOMENTAR
+        // ---------------------------------------------------------
+        function filterGallery(category) {
+            activeGalleryFilter = category;
+
+            document.querySelectorAll(".galeri-cat-btn").forEach(btn => {
+                if (btn.dataset.gcat === category) {
+                    btn.className = "galeri-cat-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-[#1E293B] text-white shadow-2xs transition-all";
+                } else {
+                    btn.className = "galeri-cat-btn px-3.5 py-2 rounded-full text-xs font-semibold bg-white text-slate-700 border border-[#E8E2D9] hover:border-[#1E293B] transition-all";
+                }
+            });
+
+            renderGalleryGrid();
+        }
+
+        function changeGallerySort(sortType) {
+            activeGallerySort = sortType;
+            renderGalleryGrid();
+        }
+
+        // Ilustrasi Kuratorial SVG yang estetis & bebas broken-image
+        function buildArtworkIllustrationSVG(category, title) {
+            const safeTitle = escapeHtml(title);
+            if (category === "Seni Rupa") {
+                return `
+                    <svg viewBox="0 0 600 320" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="rupaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#FDF2EE"/>
+                                <stop offset="50%" stop-color="#F6D5C6"/>
+                                <stop offset="100%" stop-color="#E5A98E"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="600" height="320" fill="url(#rupaGrad)"/>
+                        <circle cx="460" cy="95" r="54" fill="#D97706" opacity="0.28"/>
+                        <path d="M0 245 Q150 165 310 235 T600 205 L600 320 L0 320 Z" fill="#C85A32" opacity="0.82"/>
+                        <path d="M0 275 Q210 215 410 265 T600 245 L600 320 L0 320 Z" fill="#1E293B" opacity="0.9"/>
+                        <rect x="34" y="32" width="126" height="28" rx="14" fill="#FFFFFF" opacity="0.9"/>
+                        <text x="97" y="50" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#C85A32">KARYA SENI RUPA</text>
+                    </svg>
+                `;
+            } else if (category === "Seni Musik") {
+                return `
+                    <svg viewBox="0 0 600 320" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="musikGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#1E293B"/>
+                                <stop offset="100%" stop-color="#334155"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="600" height="320" fill="url(#musikGrad)"/>
+                        <path d="M0 175 Q75 115 150 175 T300 175 T450 175 T600 175" fill="none" stroke="#F59E0B" stroke-width="3" opacity="0.65"/>
+                        <path d="M0 195 Q75 255 150 195 T300 195 T450 195 T600 195" fill="none" stroke="#C85A32" stroke-width="3" opacity="0.85"/>
+                        <circle cx="300" cy="160" r="64" fill="#D97706" opacity="0.16"/>
+                        <text x="300" y="176" text-anchor="middle" font-size="52">🎵</text>
+                        <rect x="34" y="32" width="136" height="28" rx="14" fill="#FFFFFF" opacity="0.14"/>
+                        <text x="102" y="50" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#FBBF24">REKAMAN MUSIK</text>
+                    </svg>
+                `;
+            } else if (category === "Seni Tari") {
+                return `
+                    <svg viewBox="0 0 600 320" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="tariGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#F0FDF9"/>
+                                <stop offset="100%" stop-color="#CCFBF1"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="600" height="320" fill="url(#tariGrad)"/>
+                        <path d="M90 270 C190 90, 410 90, 510 270" fill="none" stroke="#0F766E" stroke-width="4" stroke-dasharray="10 8" opacity="0.45"/>
+                        <circle cx="300" cy="155" r="62" fill="#0F766E" opacity="0.12"/>
+                        <text x="300" y="172" text-anchor="middle" font-size="52">💃</text>
+                        <rect x="34" y="32" width="136" height="28" rx="14" fill="#0F766E"/>
+                        <text x="102" y="50" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF">KOREOGRAFI TARI</text>
+                    </svg>
+                `;
+            } else {
+                return `
+                    <svg viewBox="0 0 600 320" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="teaterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#291D1E"/>
+                                <stop offset="100%" stop-color="#1E293B"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="600" height="320" fill="url(#teaterGrad)"/>
+                        <polygon points="300,30 140,320 460,320" fill="#F59E0B" opacity="0.13"/>
+                        <text x="300" y="174" text-anchor="middle" font-size="54">🎭</text>
+                        <rect x="34" y="32" width="146" height="28" rx="14" fill="#C85A32"/>
+                        <text x="107" y="50" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF">PEMENTASAN TEATER</text>
+                    </svg>
+                `;
+            }
+        }
+
+        function isDirectImageUrl(url) {
+            if (!url) return false;
+            return /\.(jpeg|jpg|gif|png|webp|svg)(\?.*)?$/i.test(url.trim());
+        }
+
+        function renderArtworkPreview(work) {
+            const fallbackSvg = buildArtworkIllustrationSVG(work.category, work.title);
+            const url = (work.mediaUrl || "").trim();
+
+            if (!url) {
+                return `<div class="w-full h-52 sm:h-56 overflow-hidden relative bg-[#F3EFEA]">${fallbackSvg}</div>`;
+            }
+
+            if (isDirectImageUrl(url)) {
+                return `
+                    <div class="w-full h-52 sm:h-56 overflow-hidden relative bg-[#F3EFEA]">
+                        <img src="${escapeHtml(url)}" alt="${escapeHtml(work.title)}"
+                            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <div style="display:none" class="w-full h-full">${fallbackSvg}</div>
+                    </div>
+                `;
+            }
+
+            // Jika URL berupa tautan video (YouTube/Google Drive/dll.)
+            return `
+                <div class="w-full h-52 sm:h-56 overflow-hidden relative bg-[#F3EFEA]">
+                    ${fallbackSvg}
+                    <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"
+                        class="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/95 hover:bg-white text-[#1E293B] text-xs font-bold shadow-md border border-[#E8E2D9] transition-all">
+                        <span>▶️</span>
+                        <span>Buka Tautan Karya</span>
+                    </a>
+                </div>
+            `;
+        }
+
+        function renderGalleryGrid() {
+            const grid = document.getElementById("galeri-grid");
+            const emptyState = document.getElementById("galeri-empty");
+
+            let items = activeGalleryFilter === "Semua"
+                ? [...galleryWorks]
+                : galleryWorks.filter(w => w.category === activeGalleryFilter);
+
+            if (activeGallerySort === "popular") {
+                items.sort((a, b) => b.likes - a.likes);
+            } else {
+                items.sort((a, b) => b.createdAt - a.createdAt);
+            }
+
+            if (items.length === 0) {
+                grid.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+
+            emptyState.classList.add("hidden");
+
+            grid.innerHTML = items.map(work => {
+                const meta = getCategoryVisualMeta(work.category);
+                const heartBtnClass = work.likedByMe
+                    ? "bg-[#FDF2EE] text-[#C85A32] border-[#C85A32]/40"
+                    : "bg-[#FAF8F5] text-slate-600 border-[#E8E2D9] hover:border-[#C85A32]/40 hover:text-[#C85A32]";
+
+                const commentsHtml = work.comments && work.comments.length > 0
+                    ? work.comments.map(c => `
+                        <div class="bg-[#FAF8F5] rounded-xl px-3.5 py-2.5 border border-[#EFECE6]">
+                            <p class="text-[11px] font-bold text-[#1E293B]">${escapeHtml(c.author)}</p>
+                            <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${escapeHtml(c.text)}</p>
+                        </div>
+                    `).join("")
+                    : `<p class="text-xs text-slate-400 italic">Belum ada komentar apresiasi. Jadilah yang pertama berkomentar!</p>`;
+
+                return `
+                    <article class="group bg-white rounded-3xl border border-[#E8E2D9] shadow-2xs hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <!-- Bingkai Visual Karya -->
+                            ${renderArtworkPreview(work)}
+
+                            <!-- Detail Kuratorial Karya -->
+                            <div class="p-5 sm:p-6">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${meta.badgeClass}">
+                                        <span>${meta.icon}</span>
+                                        <span>${work.category}</span>
+                                    </span>
+                                    <span class="text-xs font-semibold text-slate-500">
+                                        Oleh <strong class="text-[#1E293B]">${escapeHtml(work.studentName)}</strong> (${escapeHtml(work.studentClass)})
+                                    </span>
+                                </div>
+
+                                <h3 class="font-gallery text-xl font-bold text-[#1E293B] leading-snug mb-3">
+                                    "${escapeHtml(work.title)}"
+                                </h3>
+
+                                <!-- Kutipan Filosofi Karya -->
+                                <div class="relative pl-3.5 border-l-2 border-[#D97706]/60 bg-[#FAF8F5]/80 py-2.5 pr-3 rounded-r-xl mb-4">
+                                    <p class="text-xs sm:text-[13px] text-slate-600 italic leading-relaxed">
+                                        ${escapeHtml(work.philosophy)}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bagian Interaksi Apresiasi (Suka & Komentar) -->
+                        <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 border-t border-[#F3EFEA] space-y-4">
+                            <div class="flex items-center justify-between">
+                                <button onclick="toggleLikeWork('${work.id}')"
+                                    class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold border transition-all active:scale-95 ${heartBtnClass}">
+                                    <span class="${work.likedByMe ? 'animate-heart' : ''}">${work.likedByMe ? '❤️' : '🤍'}</span>
+                                    <span>Apresiasi (${work.likes})</span>
+                                </button>
+
+                                <span class="text-xs font-medium text-slate-400">
+                                    💬 ${work.comments ? work.comments.length : 0} Komentar
+                                </span>
+                            </div>
+
+                            <!-- Daftar Komentar Apresiasi -->
+                            <div class="space-y-2 max-h-36 overflow-y-auto pr-1">
+                                ${commentsHtml}
+                            </div>
+
+                            <!-- Form Tambah Komentar Singkat -->
+                            <form onsubmit="addCommentToWork(event, '${work.id}')" class="flex items-center gap-2 pt-1">
+                                <input type="text" id="comment-input-${work.id}" required
+                                    placeholder="Tulis apresiasi positif untuk karya ini..."
+                                    class="flex-1 px-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#E2DDD5] text-xs text-[#1E293B] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#C85A32] transition-all">
+                                <button type="submit"
+                                    class="px-3.5 py-2 rounded-xl bg-[#1E293B] hover:bg-slate-800 text-white text-xs font-semibold transition-colors shrink-0">
+                                    Kirim
+                                </button>
+                            </form>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function toggleLikeWork(workId) {
+            const work = galleryWorks.find(w => w.id === workId);
+            if (!work) return;
+
+            if (work.likedByMe) {
+                work.likes = Math.max(0, work.likes - 1);
+                work.likedByMe = false;
+            } else {
+                work.likes += 1;
+                work.likedByMe = true;
+                showToast("❤️ Kamu memberikan apresiasi untuk karya ini!");
+            }
+
+            saveGalleryData();
+            renderGalleryGrid();
+        }
+
+        function addCommentToWork(event, workId) {
+            event.preventDefault();
+            const input = document.getElementById(`comment-input-${workId}`);
+            if (!input) return;
+
+            const commentText = input.value.trim();
+            if (!commentText) return;
+
+            const work = galleryWorks.find(w => w.id === workId);
+            if (!work) return;
+
+            if (!Array.isArray(work.comments)) {
+                work.comments = [];
+            }
+
+            work.comments.push({
+                author: "Teman Sekelas (Pengunjung Galeri)",
+                text: commentText
+            });
+
+            saveGalleryData();
+            renderGalleryGrid();
+            showToast("💬 Komentar apresiasi berhasil ditambahkan!");
+        }
+
+        // ---------------------------------------------------------
+        // 8. UTILITAS KEAMANAN TEKS & NOTIFIKASI TOAST
+        // ---------------------------------------------------------
+        function escapeHtml(str) {
+            if (!str) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById("global-toast");
+            const toastText = document.getElementById("global-toast-text");
+            toastText.textContent = message;
+
+            toast.classList.remove("opacity-0", "translate-y-3", "pointer-events-none");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-3", "pointer-events-none");
+            }, 2600);
+        }
+
+        // ---------------------------------------------------------
+        // 9. INISIALISASI APLIKASI SAAT HALAMAN DIMUAT
+        // ---------------------------------------------------------
+        window.addEventListener("DOMContentLoaded", () => {
+            loadGalleryData();
+            updateGalleryBadge();
+            renderMateriGrid();
+            renderGalleryGrid();
+        });
+    </script>
+</body>
+</html>
